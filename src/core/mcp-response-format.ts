@@ -26,7 +26,7 @@ const pruneForToon = (value: unknown): unknown => {
 };
 
 const encodePruned = (value: unknown): string =>
-  encode(pruneForToon(value) ?? {}, { delimiter: '\t', keyFolding: 'safe' });
+  encode(pruneForToon(value) ?? {}, { delimiter: '\t' });
 
 export const formatScanResultAsToon = (result: ScanResult): string =>
   encodePruned(result);

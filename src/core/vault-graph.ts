@@ -710,4 +710,4 @@ export const formatVaultTraverseResultAsJson = (result: VaultTraverseResult): st
   JSON.stringify(result, null, 2);
 
 export const formatVaultTraverseResultAsToon = (result: VaultTraverseResult): string =>
-  encode(result, { delimiter: '\t', keyFolding: 'safe' });
+  encode(result, { delimiter: '\t' });

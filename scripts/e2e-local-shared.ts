@@ -175,11 +175,25 @@ const stopVerdaccio = async (processHandle: RunningProcess): Promise<void> => {
   });
 };
 
-const writeRegistryConfig = async (registryHome: string, registryUrl: string): Promise<void> => {
+// Verdaccio 7+ rejects unknown bearer tokens, so register a throwaway user and use its real one.
+const createRegistryToken = async (registryUrl: string): Promise<string> => {
+  const response = await fetch(`${registryUrl}/-/user/org.couchdb.user:e2e`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'e2e', password: 'e2e-password' }),
+  });
+  const { token } = (await response.json()) as { token?: string };
+  if (!token) {
+    throw new Error(`Verdaccio did not issue a token (HTTP ${response.status}).`);
+  }
+  return token;
+};
+
+const writeRegistryConfig = async (registryHome: string, registryUrl: string, token: string): Promise<void> => {
   await mkdir(registryHome, { recursive: true });
   await writeFile(join(registryHome, '.npmrc'), [
     `registry=${registryUrl}/`,
-    `//${registryUrl.replace(/^https?:\/\//, '')}/:_authToken=e2e-token`,
+    `//${registryUrl.replace(/^https?:\/\//, '')}/:_authToken=${token}`,
     'always-auth=false',
     '',
   ].join('\n'), 'utf-8');
@@ -482,10 +496,6 @@ export async function runLocalE2E(options: LocalE2EOptions): Promise<void> {
   const port = await getFreePort();
   const registryUrl = `http://127.0.0.1:${port}`;
   const verdaccioConfigPath = await createVerdaccioConfig(tempRoot);
-  await writeRegistryConfig(registryHome, registryUrl);
-  if (!useRealHome) {
-    await writeRegistryConfig(workspaceHome, registryUrl);
-  }
   await mkdir(projectDir, { recursive: true });
   await mkdir(bunCacheDir, { recursive: true });
   if (!useRealHome) {
@@ -509,6 +519,11 @@ export async function runLocalE2E(options: LocalE2EOptions): Promise<void> {
 
   try {
     await waitForRegistry(registryUrl, verdaccio);
+    const registryToken = await createRegistryToken(registryUrl);
+    await writeRegistryConfig(registryHome, registryUrl, registryToken);
+    if (!useRealHome) {
+      await writeRegistryConfig(workspaceHome, registryUrl, registryToken);
+    }
     await runCommand('bun', ['run', 'build'], {
       cwd: repoRoot,
       env: process.env,
