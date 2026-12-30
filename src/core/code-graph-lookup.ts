@@ -178,7 +178,7 @@ export function formatCodeGraphLookupResultsAsToon(
       q: query,
       c: matches.length,
       f: groupedMatches,
-    }, { delimiter: '\t', keyFolding: 'safe' });
+    }, { delimiter: '\t' });
   }
 
   // v2 has repoName, v3 has root; use whichever is available.
@@ -192,7 +192,7 @@ export function formatCodeGraphLookupResultsAsToon(
     query,
     matchCount: matches.length,
     matches,
-  }, { delimiter: '\t', keyFolding: 'safe' });
+  }, { delimiter: '\t' });
 }
 
 export async function handleLookupCodeGraphCommand(

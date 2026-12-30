@@ -49,7 +49,7 @@ describe('MCP response formatting', () => {
     }, { resolver: 'filesystem' });
 
     expect(output).toContain('vaultRoot');
-    expect(output).toContain('config.resolver');
+    expect(output).toContain('config:\n  resolver: filesystem');
     expect(output).toContain('codeGraph');
     expect(output).toContain('totalFiles');
     expect(output).not.toContain('planningBackfill');

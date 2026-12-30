@@ -562,7 +562,7 @@ export class TypeScriptCompilerAnalyzer implements SourceAnalyzer {
  * Falls back gracefully when tree-sitter is not installed.
  */
 export class TreeSitterAnalyzer implements SourceAnalyzer {
-  private Parser: any = null;
+  private Language: any = null;
   private parser: any = null;
   private languages: Map<string, any> = new Map();
   private checked = false;
@@ -573,10 +573,10 @@ export class TreeSitterAnalyzer implements SourceAnalyzer {
     this.checked = true;
 
     try {
-      const TreeSitter = await import('web-tree-sitter');
-      await TreeSitter.default.init();
-      this.Parser = TreeSitter.default;
-      this.parser = new TreeSitter.default();
+      const { Parser, Language } = await import('web-tree-sitter');
+      await Parser.init();
+      this.Language = Language;
+      this.parser = new Parser();
       return true;
     } catch {
       this.initFailed = true;
@@ -634,7 +634,7 @@ export class TreeSitterAnalyzer implements SourceAnalyzer {
 
     try {
       // Try to load the language wasm file
-      const lang = await this.Parser.Language.load(`${langName}.wasm`);
+      const lang = await this.Language.load(`${langName}.wasm`);
       this.languages.set(langName, lang);
       return lang;
     } catch {
